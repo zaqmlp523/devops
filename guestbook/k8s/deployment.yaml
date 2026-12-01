@@ -1,12 +1,4 @@
-git switch -c ops/image-<위에서 나온 태그>
-nano guestbook/k8s/deployment.yaml
-#   image: ghcr.io/zaqmlp523/guestbook:(옛 태그) → :(새 태그)
-git diff                                      # 📷 캡처 ③
-git commit -am "배포: <새 태그>" && git push -u origin HEAD && gh pr create --fill
-gh pr checks --watch
-gh pr merge --squash --delete-branch
-git switch main && git pull --ff-only
-kubectl get pods -w                           # 새 Pod 4개가 생기고 옛 Pod는 사라짐apiVersion: apps/v1
+apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: guestbook
@@ -22,7 +14,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: ghcr.io/zaqmlp523/guestbook:3f9c2ab 
+          image: ghcr.io/zaqmlp523/guestbook:85197db
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
