@@ -1,4 +1,4 @@
-# 방명록 프로젝트: 6주차 방명록을 Argo CD로 배포하기까지
+# 방명록 프로젝트: 방명록을 Argo CD로 배포하기까지
 
 임재완 · 202344061
 
@@ -9,7 +9,7 @@
 
 ## 결과
 
-지금은 kubectl로 직접 배포하지 않는다.
+이번 프로젝트에서는 kubectl로 직접 배포하지 않고 PR로 배포했다.
 파일을 고쳐 PR을 올리면 GitHub Actions가 검사하고, 머지하면 Argo CD가 알아서 클러스터에 반영한다.
 
 | PR | 바꾼 것 |
@@ -22,25 +22,25 @@
 
 ## 실패담
 
-### 1. 컴퓨터 껐다 켜니까 방명록만 0/1
+### 1. 클러스터를 다시 켰을 때의 결과
 
-- 증상: 클러스터를 다시 켰더니 redis는 1/1인데 방명록만 계속 0/1
+- 증상: minikube를 stop했다가 start했더니 redis는 1/1인데 방명록만 계속 0/1
 - 확인: `describe`에 readiness 503, `logs`에 redis 이름을 못 찾아서 메모리 모드로 켜졌다고 나옴
 - 원인: DNS가 준비되기 전에 앱이 먼저 떠서 redis를 못 찾음. liveness는 통과라 재시작도 안 됨
 - 조치: `kubectl rollout restart` → Redis 연결 성공, 1/1
 
-### 2. probe 경로를 일부러 틀려 봤다
+### 2. probe 경로를 일부러 틀렸을 때의 결과
 
 - 증상: `/wrong`으로 바꿔 머지(#22). Argo CD는 Synced인데 Progressing, 새 Pod 2개가 0/1
 - 확인: `logs`에 Redis 연결은 성공, `/wrong` 요청에 404만 계속 나옴
 - 원인: 앱 문제가 아니라 probe 설정 오타. CI는 앱 코드만 봐서 그냥 통과
 - 조치: `git revert`로 PR(#23). 그동안에도 옛 Pod가 남아 있어서 사이트는 안 죽었다
 
-### 3. nano에 명령어를 붙여 넣어 버렸다
+### 3. nano에 명령어를 붙여 넣었을 때의 결과
 
 - 증상: 태그를 바꾼 커밋을 push했더니 Argo CD가 Sync Unknown에 에러 1개. 근데 Healthy였고 Pod도 그대로
 - 확인: 에러에 deployment.yaml을 못 읽는다고 나옴. `git show HEAD`로 보니 파일 맨 위에 명령어 10줄이 들어가 있었다
-- 원인: 명령어를 한꺼번에 붙여 넣다가 nano가 열린 뒤의 줄들이 파일에 들어감. CI는 YAML을 안 봐서 통과
+- 원인: nano로 파일을 연 채 여러 줄을 붙여 넣었다. 입력을 nano가 받아서 뒤의 명령줄이 그대로 파일 내용이 됐다. CI는 YAML을 안 봐서 통과
 - 조치: `git revert`로 되돌리고 진짜 태그 `f7fa68a`로 다시 PR(#25)
 
 ### 발표에선 뺀 것: ConfigMap을 바꿨는데 화면이 그대로
